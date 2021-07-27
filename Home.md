@@ -1,3 +1,7 @@
+[TOC]
+
+
+
 # 版本选型
 
 *****
@@ -332,7 +336,18 @@ nacos配置中心新建配置：
 resource包下新建bootstarp.yml文件：
 
 ```yml
-server:  port: 8081spring:  application:    name: provider8081 # 微服务名称，也是配置中心里的Data id  cloud:    nacos:      config:        server-addr: host:8848 # IP地址         file-extension: yaml # 配置文件类型        namespace: test # 命名空间-环境        group: STORE_GROUP # 组-项目
+server:
+  port: 8081
+spring:
+  application:
+    name: provider8081 # 微服务名称，也是配置中心里的Data id
+  cloud:
+    nacos:
+      config:
+        server-addr: host:8848 # IP地址 
+        file-extension: yaml # 配置文件类型
+        namespace: test # 命名空间-环境
+        group: STORE_GROUP # 组-项目
 ```
 
 PS：如遇到无法读取bootstrap.yml的情况，有可能是因为中文注释的原因。解决办法：Settings---Editor---File Encodings中将所有编码格式改为utf-8（先删除所有中文注释）
@@ -348,7 +363,9 @@ PS：如遇到无法读取bootstrap.yml的情况，有可能是因为中文注�
 2.```@Value```注解属于spring框架，用于读取配置文件的信息
 
 ```java
-//Value注解的作用：获取配置文件中的信息    @Value("${server.port}")    public String port;
+//Value注解的作用：获取配置文件中的信息
+    @Value("${server.port}")
+    public String port;
 ```
 
 3.PS：修改数据源后，配置文件会及时更新，但数据库连接不会变，因为数据库连接只在项目启动时加载一次。
@@ -362,7 +379,25 @@ PS：如遇到无法读取bootstrap.yml的情况，有可能是因为中文注�
 ​			spring.cloud.nacos.config.ext-config
 
 ```yaml
-server:  port: 8081spring:  application:    name: provider8081 # 微服务名称，也是配置中心里的Data id  cloud:    nacos:      config:        server-addr: host:8848 # IP地址        file-extension: yaml # 配置文件类型        namespace: test # 命名空间-环境        group: STORE_GROUP # 组-项目        ext-config:          - data-id: test.yaml # dataId            group: STORE_GROUP # 组            refresh: true # 是否动态刷新          - data-id: test02.yaml # dataId            group: STORE_GROUP # 组            refresh: true # 是否动态刷新
+server:
+  port: 8081
+spring:
+  application:
+    name: provider8081 # 微服务名称，也是配置中心里的Data id
+  cloud:
+    nacos:
+      config:
+        server-addr: host:8848 # IP地址
+        file-extension: yaml # 配置文件类型
+        namespace: test # 命名空间-环境
+        group: STORE_GROUP # 组-项目
+        ext-config:
+          - data-id: test.yaml # dataId
+            group: STORE_GROUP # 组
+            refresh: true # 是否动态刷新
+          - data-id: test02.yaml # dataId
+            group: STORE_GROUP # 组
+            refresh: true # 是否动态刷新
 ```
 
 # Nacos注册中心
@@ -386,7 +421,14 @@ server:  port: 8081spring:  application:    name: provider8081 # 微服务名称
 feign底层调用ribbon实现负载均衡策略：
 
 ```java
-@Configuration@RibbonClient(name = "RibbonConfig",configuration = RibbonAutoConfiguration.class)public class RibbonConfig {    @Bean    public IRule RibbonConfiguretion(){        return new RandomRule();    }}
+@Configuration
+@RibbonClient(name = "RibbonConfig",configuration = RibbonAutoConfiguration.class)
+public class RibbonConfig {
+    @Bean
+    public IRule RibbonConfiguretion(){
+        return new RandomRule();
+    }
+}
 ```
 
 ## nacos注册中心使用步骤
@@ -394,13 +436,26 @@ feign底层调用ribbon实现负载均衡策略：
 pom依赖
 
 ```xml
-        <dependency>            <groupId>com.alibaba.cloud</groupId>            <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>        </dependency>
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
+        </dependency>
 ```
 
 配置文件
 
 ```yaml
-server:  port: 8081spring:  application:    name: provider  cloud:    nacos:      discovery:        server-addr: 47.100.42.118:8848        namespace: spring-cloud-alibaba        group: TEST_GROUP
+server:
+  port: 8081
+spring:
+  application:
+    name: provider
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 47.100.42.118:8848
+        namespace: spring-cloud-alibaba
+        group: TEST_GROUP
 ```
 
 nacos服务器过载解决办法：
@@ -432,25 +487,57 @@ feign是由Netflix开发出来的另外一种实现负载均衡的开源框架�
 pom文件：
 
 ```xml
-		<!--nacos-openfeign-->        <dependency>            <groupId>org.springframework.cloud</groupId>            <artifactId>spring-cloud-starter-openfeign</artifactId>        </dependency>        <!--nacos-discovery-->        <dependency>            <groupId>com.alibaba.cloud</groupId>            <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>        </dependency>
+		<!--nacos-openfeign-->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-openfeign</artifactId>
+        </dependency>
+        <!--nacos-discovery-->
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
+        </dependency>
 ```
 
 业务层接口：
 
 ```java
-import entity.UserDTO;import org.springframework.cloud.openfeign.FeignClient;import org.springframework.web.bind.annotation.GetMapping;import java.util.List;@FeignClient("provider8081")public interface OrderService {    @GetMapping("/user/get-users")    public List<UserDTO> getUsers();}
+import entity.UserDTO;
+import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.web.bind.annotation.GetMapping;
+import java.util.List;
+
+@FeignClient("provider8081")
+public interface OrderService {
+    @GetMapping("/user/get-users")
+    public List<UserDTO> getUsers();
+}
 ```
 
 启动类：
 
 ```java
-@SpringBootApplication@EnableFeignClientspublic class Application_80 {    public static void main(String[] args) {        SpringApplication.run(Application_80.class, args);    }}
+@SpringBootApplication
+@EnableFeignClients
+public class Application_80 {
+    public static void main(String[] args) {
+        SpringApplication.run(Application_80.class, args);
+    }
+}
 ```
 
 bootstrap.yaml
 
 ```yaml
-server:  port: 80spring:  application:    name: consumer80 # 微服务名称，也是配置中心里的Data id  cloud:    nacos:      discovery:        server-addr: localhost:8848
+server:
+  port: 80
+spring:
+  application:
+    name: consumer80 # 微服务名称，也是配置中心里的Data id
+  cloud:
+    nacos:
+      discovery:
+        server-addr: localhost:8848
 ```
 
 # Nacos高可用集群
@@ -470,13 +557,48 @@ server:  port: 80spring:  application:    name: consumer80 # 微服务名称，�
 1.引入依赖（引入gateway后不需要再引入web模块，会造成冲突）
 
 ```xml
-<dependencies>        <!--nacos-discovery-->        <dependency>            <groupId>com.alibaba.cloud</groupId>            <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>        </dependency>        <dependency>            <groupId>org.springframework.cloud</groupId>            <artifactId>spring-cloud-starter-gateway</artifactId>        </dependency></dependencies>
+<dependencies>
+        <!--nacos-discovery-->
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-gateway</artifactId>
+        </dependency>
+</dependencies>
 ```
 
 2.修改配置文件
 
 ```yaml
-server:  port: 80uri:  demo: lb://consumer70spring:  application:    name: gateway  cloud:    gateway:      discovery:        locator:          enabled: true # 开启网关自动映射          lowerCaseServiceId: true # 开启服务名称小写转换      routes:        - id: api             # id唯一          uri: ${uri.demo}    # 本地负载均衡策略          predicates:         # 断言（判断条件）            - Path=/api01/wdw/**          filters:            # 配置过滤器集合            - StripPrefix=2        - id: api02          uri: ${uri.demo}          predicates:            - Path=/api02/wdw/**          filters:            - StripPrefix=2					
+server:
+  port: 80
+uri:
+  demo: lb://consumer70
+spring:
+  application:
+    name: gateway
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: true # 开启网关自动映射
+          lowerCaseServiceId: true # 开启服务名称小写转换
+      routes:
+        - id: api             # id唯一
+          uri: ${uri.demo}    # 本地负载均衡策略
+          predicates:         # 断言（判断条件）
+            - Path=/api01/wdw/**
+          filters:            # 配置过滤器集合
+            - StripPrefix=2
+        - id: api02
+          uri: ${uri.demo}
+          predicates:
+            - Path=/api02/wdw/**
+          filters:
+            - StripPrefix=2					
 ```
 
 
@@ -492,37 +614,59 @@ http://api01/test/**    转发到    http://api01/test/consumer70/**  ,再通过
 ### PAth
 
 ```yaml
-routes:	- id: 163       uri: http://163.com       predicates:       	- Path=/163/**    # 将匹配到的请求追加到目标URL后
+routes:
+	- id: 163
+       uri: http://163.com
+       predicates:
+       	- Path=/163/**    # 将匹配到的请求追加到目标URL后
 ```
 
 ### Query
 
 ```yaml
-- id: 164  uri: http://www.163.com  predicates:  	# - Query=token       # 包含参数tokenen  	- Query=token,abc.    # 包含参数token，且满足正则表达式"abc."
+- id: 164
+  uri: http://www.163.com
+  predicates:
+  	# - Query=token       # 包含参数tokenen
+  	- Query=token,abc.    # 包含参数token，且满足正则表达式"abc."
 ```
 
 ### Method
 
 ```yaml
-- id: 165          uri: http://www.163.com          predicates:            - Method=GET   # 只匹配get请求
+- id: 165
+          uri: http://www.163.com
+          predicates:
+            - Method=GET   # 只匹配get请求
 ```
 
 ### Datetime
 
 ```yaml
-- id: 165          uri: http://www.163.com          predicates:              # 匹配中国上海时间 2021-07-22 11:20:20之后的请求            - After=2021-07-22T11:20:20.000+08:00[Asia/Shanghai]
+- id: 165
+          uri: http://www.163.com
+          predicates:
+              # 匹配中国上海时间 2021-07-22 11:20:20之后的请求
+            - After=2021-07-22T11:20:20.000+08:00[Asia/Shanghai]
 ```
 
 ### RemoteAddr
 
 ```yaml
-- id: 165          uri: http://www.163.com          predicates:            - RemoteAddr=192.168.0.252 # 匹配远程请求地址是RemoteAddr的请求
+- id: 165
+          uri: http://www.163.com
+          predicates:
+            - RemoteAddr=192.168.0.252 # 匹配远程请求地址是RemoteAddr的请求
 ```
 
 ### Header
 
 ```yaml
-- id: 165          uri: http://www.163.com          predicates:            # 匹配请求头包含X-Request-Id 并且其值匹配正则表达式 "\d+" 的请求            - Header=X-Request-Id, \d+
+- id: 165
+          uri: http://www.163.com
+          predicates:
+            # 匹配请求头包含X-Request-Id 并且其值匹配正则表达式 "\d+" 的请求
+            - Header=X-Request-Id, \d+
 ```
 
 ## 网关过滤器
@@ -542,13 +686,55 @@ https://docs.spring.io/spring-cloud-gateway/docs/3.0.3/reference/html/#gatewayfi
 实现指定接口，添加@Component注解
 
 ```java
-import org.springframework.cloud.gateway.filter.GatewayFilterChain;import org.springframework.core.Ordered;import org.springframework.stereotype.Component;import org.springframework.web.server.ServerWebExchange;import reactor.core.publisher.Mono;import org.springframework.cloud.gateway.filter.GlobalFilter;@Componentpublic class SpringCloudGlobalFilter implements GlobalFilter, Ordered {    /**过滤业务逻辑*/    public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {        System.out.println("自定义全局过滤器执行");        return chain.filter(exchange);    }    /**过滤器执行顺序，数值越小，优先级越高*/    public int getOrder() {        return 0;    }}
+import org.springframework.cloud.gateway.filter.GatewayFilterChain;
+import org.springframework.core.Ordered;
+import org.springframework.stereotype.Component;
+import org.springframework.web.server.ServerWebExchange;
+import reactor.core.publisher.Mono;
+import org.springframework.cloud.gateway.filter.GlobalFilter;
+@Component
+public class SpringCloudGlobalFilter implements GlobalFilter, Ordered {
+    /**过滤业务逻辑*/
+    public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
+        System.out.println("自定义全局过滤器执行");
+        return chain.filter(exchange);
+    }
+    /**过滤器执行顺序，数值越小，优先级越高*/
+    public int getOrder() {
+        return 0;
+    }
+}
 ```
 
 ### 全局过滤器统一鉴权
 
 ```java
-@Componentpublic class SpringCloudGlobalFilter implements GlobalFilter, Ordered {    /**过滤业务逻辑*/    public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {        //获取请求参数        String token = exchange.getRequest().getQueryParams().getFirst("token");        if (token == null){            //获取响应对象            ServerHttpResponse response = exchange.getResponse();            //响应类型            response.getHeaders().add("Content-Type","application/json; charset=utf-8");            //响应状态码，HTTP 401 错误代表用户没有访问权限            response.setStatusCode(HttpStatus.UNAUTHORIZED);            //响应内容            String message = "{\"message\":\""+HttpStatus.UNAUTHORIZED.getReasonPhrase()+"\"}";            DataBuffer buffer = response.bufferFactory().wrap(message.getBytes());            //请求结束，不再继续向下请求            return response.writeWith(Mono.just(buffer));        }        return chain.filter(exchange);    }    /**过滤器执行顺序，数值越小，优先级越高*/    public int getOrder() {        return 0;    }}
+@Component
+public class SpringCloudGlobalFilter implements GlobalFilter, Ordered {
+    /**过滤业务逻辑*/
+    public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
+        //获取请求参数
+        String token = exchange.getRequest().getQueryParams().getFirst("token");
+        if (token == null){
+            //获取响应对象
+            ServerHttpResponse response = exchange.getResponse();
+            //响应类型
+            response.getHeaders().add("Content-Type","application/json; charset=utf-8");
+            //响应状态码，HTTP 401 错误代表用户没有访问权限
+            response.setStatusCode(HttpStatus.UNAUTHORIZED);
+            //响应内容
+            String message = "{\"message\":\""+HttpStatus.UNAUTHORIZED.getReasonPhrase()+"\"}";
+            DataBuffer buffer = response.bufferFactory().wrap(message.getBytes());
+            //请求结束，不再继续向下请求
+            return response.writeWith(Mono.just(buffer));
+        }
+        return chain.filter(exchange);
+    }
+    /**过滤器执行顺序，数值越小，优先级越高*/
+    public int getOrder() {
+        return 0;
+    }
+}
 ```
 
 ## Sentinel
@@ -574,13 +760,44 @@ Sentinel项目地址：https://github.com/alibaba/Sentinel/wiki
 创建springboot项目，引入pom依赖
 
 ```xml
-<dependency>    <groupId>com.alibaba.csp</groupId>    <artifactId>sentinel-core</artifactId></dependency>
+<dependency>
+    <groupId>com.alibaba.csp</groupId>
+    <artifactId>sentinel-core</artifactId>
+</dependency>
 ```
 
 controller层写法
 
 ```java
-@RestController@RequestMapping("/user")public class UserController {    @RequestMapping("/get-user")    public String getUSer(){        try (Entry entry = SphU.entry("MyFlowRule")) {            // do something here (your business logic)...            return "老大爷辛苦了！！！"+System.currentTimeMillis();        } catch (BlockException ex) {            // Here to handle the rejection            return "系统繁忙，老大爷请排队！";        }    }    /**定义限流规则*/    @PostConstruct  //构造方法执行完后，执行该方法 定义和加载规则集合    public void initFlowRules(){        System.out.println("我执行了哦");        List<FlowRule> rules = new ArrayList<FlowRule>(); //定义限流规则集合        FlowRule rule = new FlowRule(); // 定义限流规则        rule.setResource("MyFlowRule"); //定义限流资源        rule.setGrade(RuleConstant.FLOW_GRADE_QPS); // 定义限流规则类型   qps:每秒查询率        rule.setCount(2); // 定义qps阈值 每秒最多通过的请求个数        rule.setLimitApp("default");        rules.add(rule); // 添加规则到集合        FlowRuleManager.loadRules(rules); //加载规则集合    }}
+@RestController
+@RequestMapping("/user")
+public class UserController {
+    @RequestMapping("/get-user")
+    public String getUSer(){
+        try (Entry entry = SphU.entry("MyFlowRule")) {
+            // do something here (your business logic)...
+            return "老大爷辛苦了！！！"+System.currentTimeMillis();
+        } catch (BlockException ex) {
+            // Here to handle the rejection
+            return "系统繁忙，老大爷请排队！";
+        }
+    }
+
+    /**定义限流规则*/
+    @PostConstruct  //构造方法执行完后，执行该方法 定义和加载规则集合
+    public void initFlowRules(){
+        System.out.println("我执行了哦");
+        List<FlowRule> rules = new ArrayList<FlowRule>(); //定义限流规则集合
+        FlowRule rule = new FlowRule(); // 定义限流规则
+        rule.setResource("MyFlowRule"); //定义限流资源
+        rule.setGrade(RuleConstant.FLOW_GRADE_QPS); // 定义限流规则类型   qps:每秒查询率
+        rule.setCount(2); // 定义qps阈值 每秒最多通过的请求个数
+        rule.setLimitApp("default");
+        rules.add(rule); // 添加规则到集合
+        FlowRuleManager.loadRules(rules); //加载规则集合
+    }
+
+}
 ```
 
 详细用法可参考官方演示demo：https://github.com/alibaba/Sentinel/wiki/How-to-Use
@@ -600,19 +817,43 @@ java -Dserver.port=8080 -Dcsp.sentinel.dashboard.server=localhost:8080 -Dproject
 引入依赖
 
 ```xml
-<dependencies>        <dependency>            <groupId>org.springframework.boot</groupId>            <artifactId>spring-boot-starter-web</artifactId>        </dependency>         <dependency>            <groupId>com.alibaba.cloud</groupId>            <artifactId>spring-cloud-starter-alibaba-sentinel</artifactId>        </dependency>    </dependencies>
+<dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency> 
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-sentinel</artifactId>
+        </dependency>
+    </dependencies>
 ```
 
 定义资源（指定限流资源名称）
 
 ```java
-@RequestMapping("/get-user")public String getUSer(){    try (Entry entry = SphU.entry("MyFlowRule")) {        // do something here (your business logic)...        return "老大爷辛苦了！！！"+System.currentTimeMillis();    } catch (BlockException ex) {        // Here to handle the rejection        return "系统繁忙，老大爷请排队！";    }}
+@RequestMapping("/get-user")
+public String getUSer(){
+    try (Entry entry = SphU.entry("MyFlowRule")) {
+        // do something here (your business logic)...
+        return "老大爷辛苦了！！！"+System.currentTimeMillis();
+    } catch (BlockException ex) {
+        // Here to handle the rejection
+        return "系统繁忙，老大爷请排队！";
+    }
+}
 ```
 
 配置文件
 
 ```yaml
-server:  port: 60spring:  cloud:    sentinel:      transport:        dashboard: localhost:8080 # 控制台的地址
+server:
+  port: 60
+spring:
+  cloud:
+    sentinel:
+      transport:
+        dashboard: localhost:8080 # 控制台的地址
 ```
 
 访问 localhost:XX/user/get-user后，进入sentinel 控制台页面(localhost:8080    默认用户名密码 sentinel : sentinel)，可以看到项目已被检测到
@@ -634,19 +875,49 @@ SphU.entry("MyFlowRule")
 方式一
 
 ```java
-@RequestMapping("/get-user")    public String getUSer(){        try (Entry entry = SphU.entry("MyFlowRule")) {            // do something here (your business logic)...            return "老大爷辛苦了！！！"+System.currentTimeMillis();        } catch (BlockException ex) {            // Here to handle the rejection            return "系统繁忙，老大爷请排队！";        }    }
+@RequestMapping("/get-user")
+    public String getUSer(){
+        try (Entry entry = SphU.entry("MyFlowRule")) {
+            // do something here (your business logic)...
+            return "老大爷辛苦了！！！"+System.currentTimeMillis();
+        } catch (BlockException ex) {
+            // Here to handle the rejection
+            return "系统繁忙，老大爷请排队！";
+        }
+    }
 ```
 
 方式二
 
 ````java
-@RequestMapping("/get-user")    public String getda(){        if (SphO.entry("MyFlowRule")){            //务必保证finally会被执行            try{                return "大爷你好";            }finally {                SphO.exit();            }        }else {            return "系统繁忙";        }    }
+@RequestMapping("/get-user")
+    public String getda(){
+        if (SphO.entry("MyFlowRule")){
+            //务必保证finally会被执行
+            try{
+                return "大爷你好";
+            }finally {
+                SphO.exit();
+            }
+        }else {
+            return "系统繁忙";
+        }
+    }
 ````
 
 方式三 (注解方式，推荐使用)
 
 ```java
-@RequestMapping("/get-user")    @SentinelResource(value = "MyFlowRule",blockHandler = "Method02")    public String getUSer(){        return "老大爷好啊！活得好呀";    }    public String Method02(BlockException e){        e.printStackTrace();        return "系统繁忙，没空搭理你！";    }
+@RequestMapping("/get-user")
+    @SentinelResource(value = "MyFlowRule",blockHandler = "Method02")
+    public String getUSer(){
+        return "老大爷好啊！活得好呀";
+    }
+
+    public String Method02(BlockException e){
+        e.printStackTrace();
+        return "系统繁忙，没空搭理你！";
+    }
 ```
 
 方式四（异步调用支持，仅作了解）
@@ -660,7 +931,10 @@ SphU.entry("MyFlowRule")
 引入pom依赖
 
 ```xml
-<dependency>	<groupId>com.alibaba.csp</groupId>	<artifactId>sentinel-datasource-nacos</artifactId></dependency>
+<dependency>
+	<groupId>com.alibaba.csp</groupId>
+	<artifactId>sentinel-datasource-nacos</artifactId>
+</dependency>
 ```
 
 nacos配置中心新建配置文件（格式：json）
@@ -672,7 +946,22 @@ nacos配置中心新建配置文件（格式：json）
 修改配置文件
 
 ```yaml
-server:  port: 60spring:  cloud:    sentinel:      transport:        dashboard: localhost:8080 # 控制台的地址      datasource:        ds:          nacos:            server-addr: localhost:8848  # nacos连接地址            group-id: DEFAULT_GROUP  # nacos连接的分组            rule-type: flow  # 流控规则  rule-type 配置表示该数据源中的规则属于哪种类型的规则(flow，degrade，authority，system, param-flow, gw-flow, gw-api-group)            data-id: sentinel_config  # 读取配置文件的 data-id            data-type: json #  读取培训文件类型为json
+server:
+  port: 60
+spring:
+  cloud:
+    sentinel:
+      transport:
+        dashboard: localhost:8080 # 控制台的地址
+      datasource:
+        ds:
+          nacos:
+            server-addr: localhost:8848  # nacos连接地址
+            group-id: DEFAULT_GROUP  # nacos连接的分组
+            rule-type: flow  # 流控规则  rule-type 配置表示该数据源中的规则属于哪种类型的规则(flow，degrade，authority，system, param-flow, gw-flow, gw-api-group)
+            data-id: sentinel_config  # 读取配置文件的 data-id
+            data-type: json #  读取培训文件类型为json
 ```
 
 项目启动时会自动到 nacos 配置中心寻找配置文件，并上传到 sentinel 控制台
+
